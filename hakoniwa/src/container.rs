@@ -56,6 +56,10 @@ pub struct Container {
     pub(crate) rlimits: HashMap<Rlimit, (u64, u64)>,
     #[cfg(feature = "cgroups")]
     pub(crate) cgroups_resources: Option<crate::cgroups::Resources>,
+    #[cfg(feature = "cgroups")]
+    pub(crate) cgroups_slice: String,
+    #[cfg(feature = "cgroups")]
+    pub(crate) cgroups_scope_prefix: String,
     #[cfg(feature = "landlock")]
     pub(crate) landlock_ruleset: Option<crate::landlock::Ruleset>,
     #[cfg(feature = "seccomp")]
@@ -120,6 +124,10 @@ impl Container {
             rlimits: HashMap::new(),
             #[cfg(feature = "cgroups")]
             cgroups_resources: None,
+            #[cfg(feature = "cgroups")]
+            cgroups_slice: "hakoniwa.slice".to_string(),
+            #[cfg(feature = "cgroups")]
+            cgroups_scope_prefix: "hakoniwa".to_string(),
             #[cfg(feature = "landlock")]
             landlock_ruleset: None,
             #[cfg(feature = "seccomp")]
@@ -418,6 +426,22 @@ impl Container {
     #[cfg(feature = "cgroups")]
     pub fn cgroups_resources(&mut self, resources: crate::cgroups::Resources) -> &mut Self {
         self.cgroups_resources = Some(resources);
+        self
+    }
+
+    /// Set the systemd slice the cgroup's scope is created beneath,
+    /// `hakoniwa.slice` by default.
+    #[cfg(feature = "cgroups")]
+    pub fn cgroups_slice(&mut self, slice: &str) -> &mut Self {
+        self.cgroups_slice = slice.to_string();
+        self
+    }
+
+    /// Set the prefix of the cgroup's scope, `hakoniwa` by default, the scope
+    /// being named `<prefix>-<pid>.scope`.
+    #[cfg(feature = "cgroups")]
+    pub fn cgroups_scope_prefix(&mut self, prefix: &str) -> &mut Self {
+        self.cgroups_scope_prefix = prefix.to_string();
         self
     }
 

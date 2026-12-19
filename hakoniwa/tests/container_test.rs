@@ -1109,6 +1109,31 @@ mod container_test {
         );
     }
 
+    #[cfg(feature = "cgroups")]
+    #[test]
+    fn test_cgroups_slice() {
+        use hakoniwa::cgroups::*;
+
+        let mut resources = Resources::default();
+        let mut pids = Pids::default();
+        pids.limit(16);
+        resources.pids(pids);
+
+        let output = Container::empty()
+            .cgroups_resources(resources)
+            .cgroups_slice("hakoniwa-test.slice")
+            .cgroups_scope_prefix("hakoniwa-test")
+            .command("/bin/cat")
+            .arg("/proc/self/cgroup")
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        assert_contains!(
+            String::from_utf8_lossy(&output.stdout),
+            "/hakoniwa-test.slice/hakoniwa-test-"
+        );
+    }
+
     #[cfg(feature = "landlock")]
     #[test]
     fn test_landlock_fs_readable() {

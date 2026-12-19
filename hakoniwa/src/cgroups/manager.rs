@@ -12,9 +12,9 @@ pub(crate) struct Manager {
 }
 
 impl Manager {
-    pub(crate) fn new(id: &str) -> Result<Self> {
+    pub(crate) fn new(slice: &str, scope_prefix: &str, id: &str) -> Result<Self> {
         let manager = create_cgroup_manager(CgroupConfig {
-            cgroup_path: PathBuf::from(format!("hakoniwa.slice:hakoniwa:{id}")),
+            cgroup_path: PathBuf::from(format!("{slice}:{scope_prefix}:{id}")),
             systemd_cgroup: true,
             container_name: id.to_string(),
         })?;

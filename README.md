@@ -97,6 +97,7 @@ fn main() {
         // .tmpfsmount("/tmp")     // Mount `tmpfs` on `/tmp`
         // .setrlimit(..)          // Set resource limits
         // .cgroups_resources(..)  // Set cgroups resources
+        // .cgroups_slice(..)      // Set the systemd slice the cgroup is created beneath
         // .landlock_ruleset(..)   // Set landlock ruleset
         // .seccomp_filter(..)     // Set seccomp filter
         .command("/bin/sh")     // Create Command
