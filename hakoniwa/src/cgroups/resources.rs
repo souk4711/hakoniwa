@@ -3,12 +3,28 @@ use super::{Cpu, Memory, Pids, error::*};
 /// Control groups resources builder.
 #[derive(Clone, Default, Debug)]
 pub struct Resources {
+    pub(crate) slice: Option<String>,
+    pub(crate) prefix: Option<String>,
     cpu: Option<Cpu>,
     memory: Option<Memory>,
     pids: Option<Pids>,
 }
 
 impl Resources {
+    /// Sets the parent systemd slice unit under which the container scope will be created
+    /// in the cgroups v2 unified hierarchy.
+    pub fn slice(&mut self, slice: &str) -> &mut Self {
+        self.slice = Some(slice.into());
+        self
+    }
+
+    /// Sets the prefix used to construct the transient systemd scope unit name
+    /// (`{prefix}-{id}.scope`) in the cgroups v2 unified hierarchy.
+    pub fn prefix(&mut self, prefix: &str) -> &mut Self {
+        self.prefix = Some(prefix.into());
+        self
+    }
+
     /// Sets the cgroup cpu.
     pub fn cpu(&mut self, cpu: Cpu) -> &mut Self {
         self.cpu = Some(cpu);
