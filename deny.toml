@@ -37,7 +37,6 @@ skip-tree = []
 allow = [
     "0BSD",
     "Apache-2.0",
-    "BSD-2-Clause",
     "BSD-3-Clause",
     "ISC",
     "MIT",
@@ -63,7 +62,7 @@ registries = []
 unknown-registry = "warn"
 unknown-git = "warn"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = []
+allow-git = ["https://github.com/youki-dev/youki"]
 
 [sources.allow-org]
 github = []
