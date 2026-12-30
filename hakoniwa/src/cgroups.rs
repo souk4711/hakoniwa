@@ -48,7 +48,7 @@ fn mainp_setup_cgroups_imp(container: &Container, child: Pid) -> Result<Manager>
 
     let id = format!("{child}");
     let path_slice = resources.slice.as_deref().unwrap_or("hakoniwa.slice");
-    let path_prefix = resources.prefix.as_deref().unwrap_or("hakoniwa");
+    let path_prefix = resources.scope_prefix.as_deref().unwrap_or("hakoniwa");
     let path = format!("{}:{}:{}", path_slice, path_prefix, id);
     let cgroup = Manager::new(&id, &path).map_err(ProcessErrorKind::SetupCgroupsFailed)?;
     cgroup
