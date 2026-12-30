@@ -47,7 +47,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy,rustfmt
-      - name: Run cargo clippy --locked
+      - name: Run cargo clippy
         run: cargo clippy --locked --all-features --all-targets -- -D warnings
       - name: Run cargo fmt
         run: cargo fmt --all -- --check
