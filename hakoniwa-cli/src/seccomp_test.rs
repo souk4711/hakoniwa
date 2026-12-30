@@ -43,3 +43,32 @@ fn test_load_seccomp() {
     assert!(!contains_rule(&rules, Action::Errno(1), "sethostname"));
     assert!(!contains_rule(&rules, Action::Errno(1), "clock_settime"));
 }
+
+#[test]
+fn test_load_default_errno_eperm() {
+    assert_eq!(
+        translate_action("SCMP_ACT_ERRNO", None).unwrap(),
+        Action::Errno(1)
+    );
+    assert_eq!(
+        translate_action("SCMP_ACT_ERRNO", Some(0)).unwrap(),
+        Action::Errno(0)
+    );
+    assert_eq!(
+        translate_action("SCMP_ACT_TRACE", None).unwrap(),
+        Action::Trace(0)
+    );
+
+    let data = r#"{
+        "defaultAction": "SCMP_ACT_ERRNO",
+        "syscalls": [
+            { "names": ["chroot"], "action": "SCMP_ACT_ERRNO" },
+            { "names": ["acct"], "action": "SCMP_ACT_ERRNO", "errnoRet": 0 }
+        ]
+    }"#;
+    let filter = load_str(data).unwrap();
+    let rules = filter.get_rules();
+
+    assert!(contains_rule(&rules, Action::Errno(1), "chroot"));
+    assert!(contains_rule(&rules, Action::Errno(0), "acct"));
+}

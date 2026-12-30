@@ -14,7 +14,7 @@ struct CfgSeccomp {
     #[serde(rename = "defaultAction")]
     default_action: String,
     #[serde(rename = "defaultErrnoRet", default)]
-    default_errno_ret: i32,
+    default_errno_ret: Option<i32>,
     #[serde(rename = "architectures", default)]
     architectures: Vec<String>,
     #[serde(rename = "archMap", default)]
@@ -38,7 +38,7 @@ struct CfgSyscall {
     #[serde(rename = "action")]
     action: String,
     #[serde(rename = "errnoRet", default)]
-    errno_ret: i32,
+    errno_ret: Option<i32>,
     #[serde(rename = "args", default)]
     args: Vec<CfgSyscallArg>,
     #[serde(rename = "includes", default)]
@@ -131,16 +131,20 @@ pub(crate) fn load_str(data: &str) -> Result<Filter> {
     Ok(filter)
 }
 
-fn translate_action(action: &str, errno: i32) -> Result<Action> {
+// Per OCI runtime-spec, SCMP_ACT_ERRNO defaults to EPERM (1) when
+// defaultErrnoRet / errnoRet is omitted.
+const DEFAULT_ERRNO_EPERM: i32 = 1;
+
+fn translate_action(action: &str, errno: Option<i32>) -> Result<Action> {
     Ok(match action {
         "SCMP_ACT_ALLOW" => Action::Allow,
-        "SCMP_ACT_ERRNO" => Action::Errno(errno),
+        "SCMP_ACT_ERRNO" => Action::Errno(errno.unwrap_or(DEFAULT_ERRNO_EPERM)),
         "SCMP_ACT_KILL_PROCESS" => Action::KillProcess,
         "SCMP_ACT_KILL_THREAD" => Action::KillThread,
         "SCMP_ACT_KILL" => Action::KillThread,
         "SCMP_ACT_LOG" => Action::Log,
         "SCMP_ACT_NOTIFY" => Action::Notify,
-        "SCMP_ACT_TRACE" => Action::Trace(errno as u16),
+        "SCMP_ACT_TRACE" => Action::Trace(errno.unwrap_or(0) as u16),
         "SCMP_ACT_TRAP" => Action::Trap,
         _ => Err(anyhow!(format!("unknown action {action:?}")))?,
     })
