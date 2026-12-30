@@ -14,9 +14,6 @@ ignore = [
   # Unmaintained: (dev) hakoniwa-cli -> trycmd -> humantime-serde -> humantime
   # See https://github.com/chronotope/chrono/issues/1768
   "RUSTSEC-2026-0542",
-  # Unmaintained: hakoniwa -> procfs -> chrono
-  # See https://github.com/chronotope/chrono/issues/1768
-  "RUSTSEC-2026-0543",
 ]
 
 # This section is considered when running `cargo deny check bans`.
@@ -65,7 +62,7 @@ registries = []
 unknown-registry = "warn"
 unknown-git = "warn"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = []
+allow-git = ["https://github.com/youki-dev/youki"]
 
 [sources.allow-org]
 github = []
