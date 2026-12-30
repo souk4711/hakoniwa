@@ -4,7 +4,7 @@ use super::{Cpu, Memory, Pids, error::*};
 #[derive(Clone, Default, Debug)]
 pub struct Resources {
     pub(crate) slice: Option<String>,
-    pub(crate) prefix: Option<String>,
+    pub(crate) scope_prefix: Option<String>,
     cpu: Option<Cpu>,
     memory: Option<Memory>,
     pids: Option<Pids>,
@@ -20,8 +20,8 @@ impl Resources {
 
     /// Sets the prefix used to construct the transient systemd scope unit name
     /// (`{prefix}-{id}.scope`) in the cgroups v2 unified hierarchy.
-    pub fn prefix(&mut self, prefix: &str) -> &mut Self {
-        self.prefix = Some(prefix.into());
+    pub fn scope_prefix(&mut self, prefix: &str) -> &mut Self {
+        self.scope_prefix = Some(prefix.into());
         self
     }
 
