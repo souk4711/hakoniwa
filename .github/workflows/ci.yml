@@ -33,7 +33,7 @@ jobs:
           tool: cargo-deny,cargo-hack
       - name: Run cargo check
         run: |
-          cargo deny --all-features --log-level error check
+          cargo deny --locked --all-features --log-level error check
           cargo hack check --feature-powerset --no-dev-deps
 
   lints:
@@ -47,8 +47,8 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy,rustfmt
-      - name: Run cargo clippy
-        run: cargo clippy --all-features --all-targets -- -D warnings
+      - name: Run cargo clippy --locked
+        run: cargo clippy --locked --all-features --all-targets -- -D warnings
       - name: Run cargo fmt
         run: cargo fmt --all -- --check
 
@@ -76,12 +76,12 @@ jobs:
       - name: Install stable toolchain
         uses: dtolnay/rust-toolchain@stable
       - name: Test library with all features
-        run: timeout 5m cargo test --all-features --all-targets -p hakoniwa -- --nocapture
+        run: timeout 5m cargo test --locked --all-features --all-targets -p hakoniwa -- --nocapture
       - name: Test library documentation examples
-        run: timeout 5m cargo test --all-features --doc -p hakoniwa -- --nocapture
+        run: timeout 5m cargo test --locked --all-features --doc -p hakoniwa -- --nocapture
       - name: Test cli with all features
         if: matrix.os == 'ubuntu-26.04'
-        run: timeout 5m cargo test --all-features --all-targets -p hakoniwa-cli -- --nocapture
+        run: timeout 5m cargo test --locked --all-features --all-targets -p hakoniwa-cli -- --nocapture
       - name: Test cli documentation examples
         if: matrix.os == 'ubuntu-26.04'
-        run: timeout 5m cargo test --all-features --doc -p hakoniwa-cli -- --nocapture
+        run: timeout 5m cargo test --locked --all-features --doc -p hakoniwa-cli -- --nocapture
