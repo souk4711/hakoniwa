@@ -45,20 +45,7 @@ fn test_load_seccomp() {
 }
 
 #[test]
-fn test_load_default_errno_eperm() {
-    assert_eq!(
-        translate_action("SCMP_ACT_ERRNO", None).unwrap(),
-        Action::Errno(1)
-    );
-    assert_eq!(
-        translate_action("SCMP_ACT_ERRNO", Some(0)).unwrap(),
-        Action::Errno(0)
-    );
-    assert_eq!(
-        translate_action("SCMP_ACT_TRACE", None).unwrap(),
-        Action::Trace(0)
-    );
-
+fn test_load_str_default_errno_ret() {
     let data = r#"{
         "defaultAction": "SCMP_ACT_ERRNO",
         "syscalls": [
@@ -71,4 +58,25 @@ fn test_load_default_errno_eperm() {
 
     assert!(contains_rule(&rules, Action::Errno(1), "chroot"));
     assert!(contains_rule(&rules, Action::Errno(0), "acct"));
+}
+
+#[test]
+fn test_translate_action() {
+    let act = translate_action("SCMP_ACT_ERRNO", None).unwrap();
+    assert_eq!(act, Action::Errno(1));
+
+    let act = translate_action("SCMP_ACT_ERRNO", Some(0)).unwrap();
+    assert_eq!(act, Action::Errno(0));
+
+    let act = translate_action("SCMP_ACT_ERRNO", Some(38)).unwrap();
+    assert_eq!(act, Action::Errno(38));
+
+    let act = translate_action("SCMP_ACT_TRACE", None).unwrap();
+    assert_eq!(act, Action::Trace(0));
+
+    let act = translate_action("SCMP_ACT_TRACE", Some(0)).unwrap();
+    assert_eq!(act, Action::Trace(0));
+
+    let act = translate_action("SCMP_ACT_TRACE", Some(38)).unwrap();
+    assert_eq!(act, Action::Trace(38));
 }

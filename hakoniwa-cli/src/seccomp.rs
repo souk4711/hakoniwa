@@ -9,6 +9,10 @@ use std::str::FromStr;
 use crate::assets::Assets;
 use hakoniwa::seccomp::*;
 
+// Per OCI runtime-spec, SCMP_ACT_ERRNO defaults to EPERM (1) when
+// defaultErrnoRet / errnoRet is omitted.
+const DEFAULT_ERRNO_RET_EPERM: i32 = 1;
+
 #[derive(Deserialize)]
 struct CfgSeccomp {
     #[serde(rename = "defaultAction")]
@@ -131,14 +135,10 @@ pub(crate) fn load_str(data: &str) -> Result<Filter> {
     Ok(filter)
 }
 
-// Per OCI runtime-spec, SCMP_ACT_ERRNO defaults to EPERM (1) when
-// defaultErrnoRet / errnoRet is omitted.
-const DEFAULT_ERRNO_EPERM: i32 = 1;
-
 fn translate_action(action: &str, errno: Option<i32>) -> Result<Action> {
     Ok(match action {
         "SCMP_ACT_ALLOW" => Action::Allow,
-        "SCMP_ACT_ERRNO" => Action::Errno(errno.unwrap_or(DEFAULT_ERRNO_EPERM)),
+        "SCMP_ACT_ERRNO" => Action::Errno(errno.unwrap_or(DEFAULT_ERRNO_RET_EPERM)),
         "SCMP_ACT_KILL_PROCESS" => Action::KillProcess,
         "SCMP_ACT_KILL_THREAD" => Action::KillThread,
         "SCMP_ACT_KILL" => Action::KillThread,

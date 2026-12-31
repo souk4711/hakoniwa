@@ -42,7 +42,7 @@ $ hakoniwa run -vv --seccomp=unconfined
 $ hakoniwa run -vv --seccomp=./docs/howto-create-profile/profiles/seccomp/fine-grained.json
 ...
 [..] Seccomp: Load 372 rules for architectures([..])
-[..] Seccomp rule: ... -> Errno(0)
+[..] Seccomp rule: ... -> Errno(1)
 [..] Seccomp rule: _llseek(..) -> Allow
 ...
 ```
